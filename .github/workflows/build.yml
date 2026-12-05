@@ -20,6 +20,11 @@ jobs:
         run: |
           export THEOS=$HOME/theos
           export PATH="$(brew --prefix make)/libexec/gnubin:$PATH"
+          SDK=$(ls $THEOS/sdks | grep -oE '[0-9]+\.[0-9]+' | sort -V | tail -1)
+          echo "Using SDK $SDK"
+          grep -n "TARGET\|SDK" Makefile || true
+          sed -i '' -E "s/(iphone:clang:)[0-9.]+/\1$SDK/" Makefile
+          grep -n "TARGET" Makefile || true
           make package
       - uses: actions/upload-artifact@v4
         with:
